@@ -1,0 +1,9 @@
+Set your password
+
+{% if name %}Hi {{ name }}, u{% else %}U{% endif %}se this link to set your password{% if business %} for {{ business }}{% endif %}:
+
+{{ url }}
+
+The link works once and for {{ minutes }} minutes.
+
+If you didn't ask for this, ignore this email. Your password stays the same.

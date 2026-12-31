@@ -1,0 +1,24 @@
+Your order is waiting
+
+Hi {{ customer }},
+
+Order {{ order_no }} has been ready since {{ ready_since | default("a while") }}. Please collect it when you can.{% if rack %} Ask for rack {{ rack }}.{% endif %}
+
+{% for item in items %}
+- {{ item.name }}{% if item.qty %} x {{ item.qty }}{% endif %}: {{ item.amount }}
+{%- endfor %}
+
+Total: {{ total }}{% if paid %}
+Paid: {{ paid }}{% endif %}
+Balance due: {{ balance }}
+
+
+
+{% if portal_url %}
+View your order: {{ portal_url }}
+{% endif %}
+
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

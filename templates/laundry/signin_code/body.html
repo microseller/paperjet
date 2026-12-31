@@ -1,0 +1,8 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h1 style="font-size:22px;margin:0 0 16px;">Your sign-in code</h1>
+<p>Use this code to sign in to {{ business | default("your laundry") }}'s customer portal:</p>
+<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:16px 0;">{{ code }}</p>
+<p>It works for {{ minutes }} minutes and only once.</p>
+<p style="color:#64748b;font-size:13px;">If you didn't ask for this code, you can ignore this email. Nobody can sign in without it.</p>
+{% endblock %}

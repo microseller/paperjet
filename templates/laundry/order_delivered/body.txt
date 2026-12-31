@@ -1,0 +1,24 @@
+Thank you!
+
+Hi {{ customer }},
+
+Order {{ order_no }} has been {% if with_delivery %}delivered{% else %}collected{% endif %}. We hope you're happy with it.
+
+{% for item in items %}
+- {{ item.name }}{% if item.qty %} x {{ item.qty }}{% endif %}: {{ item.amount }}
+{%- endfor %}
+
+Total: {{ total }}{% if paid %}
+Paid: {{ paid }}{% endif %}
+Balance due: {{ balance }}
+
+
+
+{% if portal_url %}
+View your order: {{ portal_url }}
+{% endif %}
+
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

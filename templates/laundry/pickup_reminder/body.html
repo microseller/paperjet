@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h1 style="font-size:22px;margin:0 0 16px;">Your order is waiting</h1>
+<p>Hi {{ customer }},</p>
+<p>Order <strong>{{ order_no }}</strong> has been ready since {{ ready_since | default("a while") }}. Please collect it when you can.{% if rack %} Ask for rack <strong>{{ rack }}</strong>.{% endif %}</p>
+
+<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+  {% for item in items %}
+  <tr style="border-top:1px solid #e4e7eb;"><td>{{ item.name }}{% if item.qty %} <span style="color:#64748b;">x {{ item.qty }}</span>{% endif %}</td><td align="right">{{ item.amount }}</td></tr>
+  {% endfor %}
+  <tr style="border-top:2px solid #1f2933;"><td><strong>Total</strong></td><td align="right"><strong>{{ total }}</strong></td></tr>
+  {% if paid %}<tr><td>Paid</td><td align="right">{{ paid }}</td></tr>{% endif %}
+  <tr><td><strong>Balance due</strong></td><td align="right"><strong style="color:{% if balance_due %}#b91c1c{% else %}#047857{% endif %};">{{ balance }}</strong></td></tr>
+</table>
+
+
+
+{% if portal_url %}
+<p style="margin:24px 0;"><a href="{{ portal_url }}" style="display:inline-block;background:#4f46e5;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;">View your order</a></p>
+{% endif %}
+
+
+<p style="margin:24px 0 0;">Thank you,<br>{{ business }}{% if business_phone %}<br><span style="color:#64748b;font-size:13px;">{{ business_phone }}</span>{% endif %}</p>
+
+{% endblock %}

@@ -1,0 +1,1 @@
+Order {{ order_no }} is on the way - {{ business }}

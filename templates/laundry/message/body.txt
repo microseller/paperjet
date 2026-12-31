@@ -1,0 +1,12 @@
+{% if heading %}{{ heading }}
+
+{% endif %}{% if customer %}Hi {{ customer }},
+
+{% endif %}{{ message }}
+{% if link_url %}
+{{ link_label | default("Open") }}: {{ link_url }}
+{% endif %}
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

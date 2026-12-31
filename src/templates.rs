@@ -1,6 +1,11 @@
 //! Templates are files: `<name>/subject.txt`, `<name>/body.html` and an
 //! optional `<name>/body.txt`. They are read for every request, so an edited
 //! template works at once.
+//!
+//! Each project keeps its templates in its own folder, one level deep:
+//! `templates/<project>/<template>/`, named `"<project>/<template>"`
+//! (e.g. `laundry/order_ready`). Older templates directly in `templates/`
+//! keep their plain names. `layouts/` holds shared layouts, not templates.
 
 use std::path::{Path, PathBuf};
 
@@ -56,21 +61,50 @@ impl Templates {
         })
     }
 
+    /// Every template name: plain ones and `"<project>/<template>"`.
     pub fn list(&self) -> std::io::Result<Vec<String>> {
-        let mut found: Vec<String> = std::fs::read_dir(&self.dir)?
-            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-            .filter(|name| is_template(&self.dir, name))
-            .collect();
+        let mut found = vec![];
+        for top in folders(&self.dir)? {
+            if is_template(&self.dir, &top) {
+                found.push(top);
+            } else if top != "layouts" {
+                for inner in folders(&self.dir.join(&top)).unwrap_or_default() {
+                    let name = format!("{top}/{inner}");
+                    if is_template(&self.dir, &name) {
+                        found.push(name);
+                    }
+                }
+            }
+        }
         found.sort();
         Ok(found)
     }
 }
 
+fn folders(dir: &Path) -> std::io::Result<Vec<String>> {
+    Ok(std::fs::read_dir(dir)?
+        .filter_map(|e| {
+            let e = e.ok()?;
+            e.file_type().ok()?.is_dir().then_some(())?;
+            e.file_name().into_string().ok()
+        })
+        .collect())
+}
+
+/// One part of a name: letters, digits, `-` and `_`.
+fn is_part(p: &str) -> bool {
+    !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
 /// The name check comes first: it is what stops `../` reading other files.
+/// A name is `template` or `project/template`; `layouts` is never a project.
 fn is_template(dir: &Path, name: &str) -> bool {
+    let parts: Vec<&str> = name.split('/').collect();
     !name.is_empty()
         && name.len() <= 100
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && parts.len() <= 2
+        && parts.iter().all(|p| is_part(p))
+        && !(parts.len() == 2 && parts[0] == "layouts")
         && dir.join(name).join("subject.txt").is_file()
         && dir.join(name).join("body.html").is_file()
 }
@@ -189,9 +223,23 @@ mod tests {
 
     #[test]
     fn only_real_template_names_load() {
-        for name in ["", "..", "../templates/welcome", "welcome/", "layouts", "nope", "/etc"] {
+        for name in [
+            "", "..", "../templates/welcome", "welcome/", "layouts", "nope", "/etc",
+            "laundry", "laundry/", "/laundry/order_ready", "laundry//order_ready",
+            "laundry/../welcome", "a/b/c", "layouts/base.html", "laundry/order_ready/",
+        ] {
             assert!(matches!(render(name, json!({})), Err(TemplateError::NotFound(_))), "{name}");
         }
-        assert_eq!(Templates::new("templates").list().unwrap(), ["invoice", "welcome"]);
+        let all = Templates::new("templates").list().unwrap();
+        assert!(all.contains(&"invoice".to_string()) && all.contains(&"welcome".to_string()));
+        assert!(all.contains(&"laundry/order_ready".to_string()), "{all:?}");
+        assert!(!all.iter().any(|n| n.starts_with("layouts") || n == "laundry"), "{all:?}");
+    }
+
+    #[test]
+    fn a_project_folder_template_renders() {
+        let r = render("laundry/signin_code", json!({"code": "123456", "minutes": 10})).unwrap();
+        assert_eq!(r.subject, "Your sign-in code: 123456");
+        assert!(r.html.contains("<!DOCTYPE html>") && r.text.unwrap().contains("123456"));
     }
 }

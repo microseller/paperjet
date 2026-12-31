@@ -48,7 +48,7 @@ PAPERJET_PROFILE=microseller
 | Field | Required | Rules |
 |---|---|---|
 | `profile` | yes | One your key may use |
-| `template` | yes | A name from `GET /api/v1/templates` |
+| `template` | yes | A name from `GET /api/v1/templates`, e.g. `laundry/order_ready` |
 | `data` | no | Values shared by all recipients |
 | `recipients` | yes | 1 to 1000, no address twice. Each person gets a separate mail and cannot see the others |
 | `recipients[].email` | yes | A plain address: `a@b.com`, not `Name <a@b.com>` |
@@ -145,17 +145,27 @@ async function sendMail({ template, recipients, data = {}, idempotencyKey }) {
 ## Part 2: Make a template for another project
 
 A template is a folder **in this project**. It works as soon as it is saved, with no restart or code change.
+Each project has its own folder, and the template's name includes it:
 
 ```text
-templates/<name>/subject.txt   required, one line
-templates/<name>/body.html     required
-templates/<name>/body.txt      plain-text version; optional but recommended
+templates/<project>/<template>/subject.txt   required, one line
+templates/<project>/<template>/body.html     required
+templates/<project>/<template>/body.txt      plain-text version; optional but recommended
 ```
+
+`templates/laundry/order_ready/` is the template `"laundry/order_ready"`. Only one folder level: no
+`a/b/c`. `templates/layouts/` is shared design, never a project. `welcome` and `invoice` are older templates
+directly in `templates/` and keep their plain names.
+
+| Project folder | Used by |
+|---|---|
+| `templates/laundry/` | Laundry ERP (laundry-core): sign-in codes, password setup, order and payment mail, shop messages |
 
 ### Rules
 
-1. **Name:** start with the project, as templates are shared by all apps: `microseller_order_confirmed`. Letters, digits,
-   `-` and `_` only. Do not change another project's template, or `layouts/base.html`, which every template uses.
+1. **Name:** put it in the project's folder, as templates are shared by all apps: `templates/microseller/order_confirmed/`
+   is `microseller/order_confirmed`. Folder names use letters, digits, `-` and `_` only. Do not change another
+   project's folder, or `layouts/base.html`, which every template uses.
 2. **Values:** `snake_case` names. The caller sends them in `data`.
 3. **Every printed value must be sent**, or the request is refused. For an optional one, wrap it in `{% if value %}` or
    write `{{ value | default("text") }}`.
@@ -166,7 +176,7 @@ templates/<name>/body.txt      plain-text version; optional but recommended
 7. **Images and links** need full `https://` addresses.
 8. **`body.txt`** says the same as the HTML and repeats every link in full.
 
-### Example: `microseller_order_confirmed`
+### Example: `microseller/order_confirmed`
 
 `subject.txt`
 
@@ -271,7 +281,7 @@ cargo clippy --all-targets -- -D warnings
 | `src/config.rs` | Reads and checks `.env` |
 | `src/auth.rs` | `x-api-key` check |
 | `src/api/` | Routes, and request and answer types |
-| `src/templates.rs` | Loads and renders templates |
+| `src/templates.rs` | Finds (`name` or `project/name`), loads and renders templates |
 | `src/store.rs` | All SQL (SQLite) |
 | `src/mailer.rs` | Builds a mail, sends it, sorts Gmail's answers |
 | `src/worker.rs` | One queue worker per profile: limits, retries, pauses |

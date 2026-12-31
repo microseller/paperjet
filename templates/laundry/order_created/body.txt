@@ -1,0 +1,24 @@
+We received your order
+
+Hi {{ customer }},
+
+Your order {{ order_no }} is in. We'll have it ready by {{ due_date }}.
+
+{% for item in items %}
+- {{ item.name }}{% if item.qty %} x {{ item.qty }}{% endif %}: {{ item.amount }}
+{%- endfor %}
+
+Total: {{ total }}{% if paid %}
+Paid: {{ paid }}{% endif %}
+Balance due: {{ balance }}
+
+
+
+{% if portal_url %}
+View your order: {{ portal_url }}
+{% endif %}
+
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

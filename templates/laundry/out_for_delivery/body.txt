@@ -1,0 +1,25 @@
+Your order is on the way
+
+Hi {{ customer }},
+
+Order {{ order_no }} is out for delivery.{% if delivery_otp %} Give the driver this code when it arrives: {{ delivery_otp }}.{% endif %}{% if balance_due %}
+Please keep {{ balance }} ready to pay on delivery.{% endif %}
+
+{% for item in items %}
+- {{ item.name }}{% if item.qty %} x {{ item.qty }}{% endif %}: {{ item.amount }}
+{%- endfor %}
+
+Total: {{ total }}{% if paid %}
+Paid: {{ paid }}{% endif %}
+Balance due: {{ balance }}
+
+
+
+{% if portal_url %}
+View your order: {{ portal_url }}
+{% endif %}
+
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

@@ -105,12 +105,17 @@ Errors look like `{"error": {"code": "invalid_request", "message": "..."}}`.
 ## Templates
 
 A template is a folder. Add or edit one and it works at once, without a restart.
+Each project keeps its templates in its own folder, and the name includes it:
 
 ```text
-templates/welcome/subject.txt   required, one line
-templates/welcome/body.html     required
-templates/welcome/body.txt      optional plain-text version
+templates/<project>/<template>/subject.txt   required, one line
+templates/<project>/<template>/body.html     required
+templates/<project>/<template>/body.txt      optional plain-text version
 ```
+
+For example `templates/laundry/order_ready/` is the template `"laundry/order_ready"`. The older templates
+directly in `templates/` (`welcome`, `invoice`) keep their plain names. `templates/layouts/` is shared design,
+not a project.
 
 ```html
 <p>Hi {{ name }}</p>

@@ -1,0 +1,24 @@
+Your order is ready
+
+Hi {{ customer }},
+
+Good news: order {{ order_no }} is ready{% if with_delivery %} and will be delivered to you soon{% else %} for collection{% endif %}.{% if rack %} Ask for rack {{ rack }} at the counter.{% endif %}
+
+{% for item in items %}
+- {{ item.name }}{% if item.qty %} x {{ item.qty }}{% endif %}: {{ item.amount }}
+{%- endfor %}
+
+Total: {{ total }}{% if paid %}
+Paid: {{ paid }}{% endif %}
+Balance due: {{ balance }}
+
+
+
+{% if portal_url %}
+View your order: {{ portal_url }}
+{% endif %}
+
+
+Thank you,
+{{ business }}{% if business_phone %}
+{{ business_phone }}{% endif %}

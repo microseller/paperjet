@@ -1,0 +1,9 @@
+Your sign-in code
+
+Use this code to sign in to {{ business | default("your laundry") }}'s customer portal:
+
+{{ code }}
+
+It works for {{ minutes }} minutes and only once.
+
+If you didn't ask for this code, you can ignore this email. Nobody can sign in without it.
