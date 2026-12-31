@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<h1 style="font-size:22px;margin:0 0 16px;">Hi {{ name }},</h1>
+<p>Welcome to {{ company }}. Your account is ready.</p>
+{% if login_url %}<p><a href="{{ login_url }}">Sign in to your account</a></p>{% endif %}
+<p>Thank you,<br>{{ company }}</p>
+{% endblock %}

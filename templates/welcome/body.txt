@@ -1,0 +1,8 @@
+Hi {{ name }},
+
+Welcome to {{ company }}. Your account is ready.
+{% if login_url %}
+Sign in: {{ login_url }}
+{% endif %}
+Thank you,
+{{ company }}
